@@ -151,6 +151,37 @@ export default function BookingForm({
           />
         </L>
 
+        {/* 金額（支出へは DB のトリガーが反映する） */}
+        <AmountField
+          trip={trip}
+          label="金額（任意・支出にも登録）"
+          amount={price}
+          currency={currency}
+          onAmount={setPrice}
+          onCurrency={setCurrency}
+        />
+        {Number(price) > 0 && (
+          <div>
+            <L label="支払った人">
+              <select
+                value={payer}
+                onChange={(e) => setPayer(e.target.value)}
+                className={modalInputCls}
+              >
+                {members.map((m) => (
+                  <option key={m.user_id} value={m.user_id}>
+                    {m.emoji} {m.display_name}
+                    {m.user_id === userId ? '（自分）' : ''}
+                  </option>
+                ))}
+              </select>
+            </L>
+            <p className="mt-2 text-xs text-subtle">
+              保存すると支出タブにも1件入ります。支出タブで別に追加する必要はありません。
+            </p>
+          </div>
+        )}
+
         {(type === 'flight' || type === 'other' || type === 'transport') && (
           <L label={type === 'flight' ? '航空会社' : '提供元'}>
             <input
@@ -210,37 +241,6 @@ export default function BookingForm({
               className={modalInputCls}
             />
           </L>
-        )}
-
-        {/* 金額（支出へは DB のトリガーが反映する） */}
-        <AmountField
-          trip={trip}
-          label="金額（任意）"
-          amount={price}
-          currency={currency}
-          onAmount={setPrice}
-          onCurrency={setCurrency}
-        />
-        {Number(price) > 0 && (
-          <div>
-            <L label="支払った人">
-              <select
-                value={payer}
-                onChange={(e) => setPayer(e.target.value)}
-                className={modalInputCls}
-              >
-                {members.map((m) => (
-                  <option key={m.user_id} value={m.user_id}>
-                    {m.emoji} {m.display_name}
-                    {m.user_id === userId ? '（自分）' : ''}
-                  </option>
-                ))}
-              </select>
-            </L>
-            <p className="mt-2 text-xs text-subtle">
-              この金額は支出にも自動で入ります。支出タブで別に追加する必要はありません。
-            </p>
-          </div>
         )}
 
         <L label="予約番号">
