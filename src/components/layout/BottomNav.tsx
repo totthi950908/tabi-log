@@ -9,7 +9,7 @@ const items = [
 
 export default function BottomNav() {
   return (
-    <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface/95 backdrop-blur pb-safe">
+    <nav className="fixed bottom-0 inset-x-0 z-40 border-t border-border bg-surface pb-safe">
       <div className="max-w-md mx-auto flex">
         {items.map(({ to, label, icon: Icon, end }) => (
           <NavLink
@@ -17,7 +17,7 @@ export default function BottomNav() {
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex-1 flex flex-col items-center gap-1 py-2.5 text-xs ${
+              `flex-1 flex flex-col items-center gap-0.5 py-2 text-xs ${
                 isActive ? 'text-accent' : 'text-muted'
               }`
             }

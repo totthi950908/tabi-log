@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { Loader2, CheckCircle2, XCircle, Plane } from 'lucide-react'
+import { Loader2, CheckCircle2, XCircle } from 'lucide-react'
 import { acceptInvite } from '@/lib/members'
 import { errMsg } from '@/utils/error'
 
@@ -60,9 +60,7 @@ export default function JoinPage() {
 
   return (
     <div className="min-h-full flex flex-col items-center justify-center px-6 text-center">
-      <div className="w-14 h-14 rounded-2xl gradient-bg flex items-center justify-center">
-        <Plane className="w-7 h-7 text-white" />
-      </div>
+      <h1 className="text-2xl font-semibold">たびろぐ</h1>
 
       <div className="mt-6 w-full max-w-sm rounded-2xl border border-border bg-surface p-6">
         {state.s === 'working' && (
@@ -72,9 +70,9 @@ export default function JoinPage() {
           </div>
         )}
         {state.s === 'ok' && (
-          <div className="flex flex-col items-center gap-3 text-accent2">
+          <div className="flex flex-col items-center gap-3 text-accent">
             <CheckCircle2 className="w-8 h-8" />
-            <p className="text-sm font-medium">参加しました！移動します…</p>
+            <p className="text-sm font-medium">参加しました。旅行を開きます…</p>
           </div>
         )}
         {state.s === 'error' && (

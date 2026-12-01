@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ChevronLeft, Loader2, Globe } from 'lucide-react'
+import { ChevronLeft, Loader2 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { createTrip, getTrip, updateTrip, type TripInput } from '@/lib/trips'
 import { COUNTRIES } from '@/data/countries'
@@ -111,7 +111,7 @@ export default function TripFormPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-safe-top pb-nav-safe">
+    <div className="max-w-md mx-auto px-4 pt-safe-top pb-nav-safe">
       <button
         onClick={() => navigate(-1)}
         className="flex items-center gap-1 text-sm text-muted -ml-1"
@@ -119,11 +119,11 @@ export default function TripFormPage() {
         <ChevronLeft className="w-4 h-4" /> 戻る
       </button>
 
-      <h1 className="mt-2 text-xl font-bold">
+      <h1 className="mt-2 text-xl font-semibold">
         {editing ? '旅行を編集' : '新しい旅行'}
       </h1>
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <Field label="タイトル" required>
           <input
             required
@@ -184,17 +184,16 @@ export default function TripFormPage() {
         </Field>
 
         {/* 海外旅行セクション */}
-        <div className="rounded-2xl border border-border bg-surface p-4">
+        <div className="border-y border-border py-4">
           <label className="flex items-center justify-between cursor-pointer">
             <span className="flex items-center gap-2 text-sm font-medium">
-              <Globe className="w-4 h-4 text-accent2" />
               海外旅行（外貨で記録する）
             </span>
             <input
               type="checkbox"
               checked={overseas}
               onChange={(e) => setOverseas(e.target.checked)}
-              className="w-5 h-5 accent-[#0ea5e9]"
+              className="w-5 h-5 accent-accent"
             />
           </label>
 
@@ -248,7 +247,7 @@ export default function TripFormPage() {
               </Field>
 
               <p className="text-xs text-subtle leading-relaxed">
-                ⚠️ このレートで支出を円換算します。あとで実際のレートに直すと、全支出が一括で再計算されます。
+                このレートで支出を円換算します。あとで実際のレートに直すと、全支出が一括で再計算されます。
               </p>
             </div>
           )}
@@ -268,7 +267,7 @@ export default function TripFormPage() {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded-xl gradient-bg text-white font-medium py-3.5 flex items-center justify-center gap-2 disabled:opacity-60"
+          className="w-full rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-60"
         >
           {busy ? (
             <Loader2 className="w-5 h-5 animate-spin" />

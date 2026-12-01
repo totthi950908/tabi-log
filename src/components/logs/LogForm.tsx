@@ -1,5 +1,19 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Loader2, Trash2, Star, ImagePlus, X } from 'lucide-react'
+import {
+  Loader2,
+  Trash2,
+  Star,
+  ImagePlus,
+  X,
+  Landmark,
+  Utensils,
+  BedDouble,
+  TrainFront,
+  ShoppingBag,
+  Bath,
+  Ellipsis,
+  type LucideIcon,
+} from 'lucide-react'
 import Modal, { modalInputCls } from '@/components/layout/Modal'
 import {
   createLog,
@@ -15,14 +29,14 @@ import { PREFECTURES } from '@/data/prefectures'
 import { errMsg } from '@/utils/error'
 import type { VisitLog, LogCategory } from '@/types'
 
-export const LOG_CATEGORIES: { key: LogCategory; emoji: string }[] = [
-  { key: '観光地', emoji: '📸' },
-  { key: '食事', emoji: '🍚' },
-  { key: '宿泊', emoji: '🛏️' },
-  { key: '移動', emoji: '🚕' },
-  { key: '買い物', emoji: '🛍️' },
-  { key: '温泉', emoji: '♨️' },
-  { key: 'その他', emoji: '📌' },
+export const LOG_CATEGORIES: { key: LogCategory; icon: LucideIcon }[] = [
+  { key: '観光地', icon: Landmark },
+  { key: '食事', icon: Utensils },
+  { key: '宿泊', icon: BedDouble },
+  { key: '移動', icon: TrainFront },
+  { key: '買い物', icon: ShoppingBag },
+  { key: '温泉', icon: Bath },
+  { key: 'その他', icon: Ellipsis },
 ]
 
 export default function LogForm({
@@ -230,7 +244,7 @@ export default function LogForm({
                     : 'bg-surface2 text-muted'
                 }`}
               >
-                <span className="text-base">{c.emoji}</span>
+                <c.icon className="w-5 h-5" />
                 {c.key}
               </button>
             ))}
@@ -239,7 +253,7 @@ export default function LogForm({
 
         <div>
           <span className="block text-sm font-medium text-muted mb-2">評価</span>
-          <div className="flex gap-1.5">
+          <div className="flex gap-2">
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
@@ -248,7 +262,7 @@ export default function LogForm({
               >
                 <Star
                   className={`w-7 h-7 ${
-                    n <= rating ? 'fill-amber-400 text-amber-400' : 'text-border'
+                    n <= rating ? 'fill-accent text-accent' : 'text-border'
                   }`}
                 />
               </button>
@@ -282,7 +296,7 @@ export default function LogForm({
           <button
             type="submit"
             disabled={busy}
-            className="flex-1 rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
+            className="flex-1 rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
           >
             {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : '保存'}
           </button>

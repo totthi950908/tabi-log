@@ -7,7 +7,6 @@ import {
   Eye,
   LogOut,
   X,
-  Link2,
 } from 'lucide-react'
 import Modal from '@/components/layout/Modal'
 import {
@@ -113,7 +112,7 @@ export default function MembersTab({
       {isOwner && (
         <button
           onClick={() => setInviteOpen(true)}
-          className="w-full rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center gap-2"
+          className="w-full rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center gap-2"
         >
           <UserPlus className="w-5 h-5" /> 招待リンクを作る
         </button>
@@ -121,11 +120,11 @@ export default function MembersTab({
 
       {error && <p className="mt-3 text-sm text-danger">{error}</p>}
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-6 border-y border-border divide-y divide-border">
         {members.map((m) => (
           <div
             key={m.user_id}
-            className="rounded-2xl border border-border bg-surface p-3 flex items-center gap-3"
+            className="py-3 flex items-center gap-3"
           >
             <div className="w-10 h-10 rounded-full bg-surface2 flex items-center justify-center text-lg">
               {m.emoji}
@@ -147,11 +146,11 @@ export default function MembersTab({
 
             {/* オーナーによる権限変更・削除（対象がオーナー以外） */}
             {isOwner && m.role !== 'owner' && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-2">
                 <select
                   value={m.role}
                   onChange={(e) => changeRole(m, e.target.value as Role)}
-                  className="rounded-lg border border-border bg-bg text-xs px-2 py-1.5"
+                  className="rounded-lg border border-border bg-bg text-xs px-2 py-2"
                 >
                   <option value="editor">編集可</option>
                   <option value="viewer">閲覧のみ</option>
@@ -181,7 +180,7 @@ export default function MembersTab({
       {/* 発行済みで、まだ使える招待リンク（SHARE-04） */}
       {isOwner && (
         <div className="mt-6">
-          <h3 className="text-sm font-medium text-muted mb-2">
+          <h3 className="text-lg font-semibold mb-2">
             有効な招待リンク
           </h3>
           {invites.length === 0 && (
@@ -189,15 +188,12 @@ export default function MembersTab({
               有効な招待リンクはありません。期限切れ・上限到達・無効化済みのリンクはここに表示されません。
             </p>
           )}
-          <div className="space-y-2">
+          <div className="divide-y divide-border">
             {invites.map((inv) => (
               <div
                 key={inv.id}
-                className="rounded-2xl border border-border bg-surface p-3 flex items-center gap-3"
+                className="py-3 flex items-center gap-3"
               >
-                <div className="w-10 h-10 rounded-full bg-surface2 flex items-center justify-center text-muted">
-                  <Link2 className="w-5 h-5" />
-                </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">
                     {ROLE_LABEL[inv.role]}・{fmtDateTime(inv.created_at)} 発行
@@ -223,7 +219,7 @@ export default function MembersTab({
       {isOwner && members.length > 1 && (
         <button
           onClick={() => setTransferOpen(true)}
-          className="mt-6 w-full rounded-xl border border-border py-3 text-sm text-muted flex items-center justify-center gap-1.5"
+          className="mt-6 w-full rounded-xl border border-border py-3 text-sm text-muted flex items-center justify-center gap-2"
         >
           <Crown className="w-4 h-4" /> オーナー権限を渡す
         </button>
@@ -337,7 +333,7 @@ function InviteDialog({
           <button
             onClick={generate}
             disabled={busy}
-            className="w-full rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
+            className="w-full rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
           >
             {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : 'リンクを発行'}
           </button>
@@ -362,7 +358,7 @@ function InviteDialog({
             </button>
             <button
               onClick={share}
-              className="flex-1 rounded-xl gradient-bg text-white py-3 text-sm font-medium"
+              className="flex-1 rounded-xl bg-accent text-white py-3 text-sm font-medium"
             >
               共有
             </button>
@@ -447,7 +443,7 @@ function TransferDialog({
         <button
           onClick={submit}
           disabled={!target || busy}
-          className="w-full rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
+          className="w-full rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
         >
           {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : 'オーナーにする'}
         </button>
@@ -469,7 +465,7 @@ function RoleBtn({
     <button
       type="button"
       onClick={onClick}
-      className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition ${
+      className={`flex-1 rounded-xl py-3 text-sm font-medium transition ${
         active
           ? 'bg-accent/10 ring-2 ring-accent text-accent'
           : 'bg-surface2 text-muted'

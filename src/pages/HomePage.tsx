@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, Plane, Loader2 } from 'lucide-react'
+import { Plus, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { listTrips, getTripStats, type TripStats } from '@/lib/trips'
@@ -34,6 +34,7 @@ export default function HomePage() {
   }, [trips])
 
   const shown = segment === 'upcoming' ? upcoming : past
+  const rest = segment === 'upcoming' ? shown.slice(1) : shown
 
   useEffect(() => {
     if (!user) return
@@ -54,19 +55,18 @@ export default function HomePage() {
   }, [user])
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-safe-top pb-nav-safe">
+    <div className="max-w-md mx-auto px-4 pt-safe-top pb-nav-safe">
       {/* ヘッダー */}
-      <div className="flex items-center gap-3">
-        <div className="w-11 h-11 rounded-xl bg-surface2 flex items-center justify-center text-2xl">
+      <div className="flex items-center justify-between">
+        <h1 className="text-xl font-semibold">旅行</h1>
+        <Link
+          to="/settings"
+          className="w-10 h-10 rounded-full bg-surface2 flex items-center justify-center text-xl"
+          aria-label={`${profile?.display_name ?? 'たびびと'}さんの設定`}
+        >
           {profile?.emoji ?? '🧳'}
-        </div>
-        <div>
-          <p className="text-xs text-muted">こんにちは</p>
-          <p className="font-bold">{profile?.display_name ?? 'たびびと'} さん</p>
-        </div>
+        </Link>
       </div>
-
-      <h1 className="mt-6 text-xl font-bold">旅行</h1>
 
       {/* これから / おわった の切替 */}
       <div className="mt-3 flex rounded-xl bg-surface2 p-1">
@@ -96,17 +96,29 @@ export default function HomePage() {
             : 'おわった旅行はまだありません。'}
         </p>
       ) : (
-        <div className="mt-4 space-y-3">
-          {shown.map((t) => (
-            <TripCard key={t.id} trip={t} stats={stats[t.id]} />
-          ))}
+        <div className="mt-6">
+          {/* 次の旅行だけ大きく、残りは行で並べる */}
+          {segment === 'upcoming' && (
+            <TripCard trip={shown[0]} stats={stats[shown[0].id]} featured />
+          )}
+          {rest.length > 0 && (
+            <div
+              className={`border-b border-border divide-y divide-border ${
+                segment === 'upcoming' ? 'mt-4' : 'border-t'
+              }`}
+            >
+              {rest.map((t) => (
+                <TripCard key={t.id} trip={t} stats={stats[t.id]} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       {/* 新規作成 FAB */}
       <Link
         to="/trips/new"
-        className="fixed bottom-24 right-5 z-40 w-14 h-14 rounded-full gradient-bg text-white flex items-center justify-center shadow-lg shadow-accent/30 active:scale-95 transition"
+        className="fixed bottom-24 right-5 z-40 w-14 h-14 rounded-full bg-accent text-white flex items-center justify-center shadow-md active:scale-95 transition"
         aria-label="新しい旅行"
       >
         <Plus className="w-7 h-7" />
@@ -138,14 +150,10 @@ function SegBtn({
 
 function EmptyState() {
   return (
-    <div className="mt-10 rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
-      <div className="mx-auto w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
-        <Plane className="w-6 h-6 text-accent" />
-      </div>
-      <p className="mt-4 font-medium">まだ旅行がありません</p>
-      <p className="mt-1 text-sm text-muted leading-relaxed">
-        右下の＋ボタンから、<br />
-        最初の旅行を作ってみましょう。
+    <div className="mt-8">
+      <p className="text-lg font-medium">まだ旅行がありません</p>
+      <p className="mt-1 text-sm text-muted">
+        右下の＋から、行き先と日程を登録できます。
       </p>
     </div>
   )

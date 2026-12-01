@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { MapPin, Camera, Wallet } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import type { Trip } from '@/types'
 import type { TripStats } from '@/lib/trips'
 import {
@@ -7,93 +7,80 @@ import {
   nights,
   yen,
   countryFlag,
-  tripStatus,
-  STATUS_META,
+  tripStatusText,
 } from '@/utils/format'
 
-// カバー写真が無いときのグラデーション（旅行idから決定的に選ぶ）
-const GRADIENTS = [
-  'from-sky-400 to-teal-400',
-  'from-indigo-400 to-sky-400',
-  'from-amber-400 to-orange-400',
-  'from-emerald-400 to-teal-500',
-  'from-fuchsia-400 to-indigo-400',
-]
-
-function pickGradient(id: string): string {
-  let h = 0
-  for (const ch of id) h = (h + ch.charCodeAt(0)) % GRADIENTS.length
-  return GRADIENTS[h]
-}
-
+/**
+ * 旅行一覧の1件。featured（次に行く・いま行っている旅行）だけ大きく見せ、
+ * ほかは線で区切った行にする。
+ */
 export default function TripCard({
   trip,
   stats,
+  featured = false,
 }: {
   trip: Trip
   stats?: TripStats
+  featured?: boolean
 }) {
   const overseas = Boolean(trip.local_currency)
   const n = nights(trip.start_date, trip.end_date)
-  const status = STATUS_META[tripStatus(trip.start_date, trip.end_date)]
+  const status = tripStatusText(trip.start_date, trip.end_date)
+  const when = `${dateRange(trip.start_date, trip.end_date)}（${
+    n === 0 ? '日帰り' : `${n}泊${n + 1}日`
+  }）`
+  const total = stats?.totalJpy ?? 0
+  const logCount = stats?.logCount ?? 0
+
+  // 0件・0円は書かない。その旅行について言えることだけ並べる
+  const facts = [
+    logCount > 0 && `記録 ${logCount}件`,
+    total > 0 && `支出 ${yen(total)}`,
+    trip.budget != null && `予算 ${yen(trip.budget)}`,
+  ].filter(Boolean)
+
+  if (featured) {
+    return (
+      <Link
+        to={`/trips/${trip.id}`}
+        className="block rounded-xl border border-border bg-surface p-4 active:bg-surface2 transition"
+      >
+        <p className="text-sm font-medium text-accent">{status}</p>
+        <h2 className="mt-1 text-2xl font-semibold line-clamp-2">
+          {trip.title}
+        </h2>
+        <p className="mt-2 text-sm">{when}</p>
+        {trip.destination && (
+          <p className="text-sm text-muted">
+            {overseas && `${countryFlag(trip.default_country)} `}
+            {trip.destination}
+          </p>
+        )}
+        {facts.length > 0 && (
+          <p className="mt-3 pt-3 border-t border-border text-sm text-muted tabular-nums">
+            {facts.join('・')}
+          </p>
+        )}
+      </Link>
+    )
+  }
 
   return (
     <Link
       to={`/trips/${trip.id}`}
-      className="block rounded-2xl border border-border bg-surface overflow-hidden active:scale-[0.99] transition"
+      className="flex items-center gap-3 py-4 active:bg-surface2 transition"
     >
-      <div
-        className={`h-24 bg-gradient-to-br ${pickGradient(trip.id)} relative flex items-end p-3`}
-      >
-        <div className="absolute top-2.5 left-2.5">
-          <span
-            className={`px-2 py-0.5 rounded-full text-[11px] font-medium ${status.cls}`}
-          >
-            {status.label}
-          </span>
-        </div>
-        {overseas && (
-          <span className="absolute top-2.5 right-2.5 text-lg">
-            {countryFlag(trip.default_country)}
-          </span>
-        )}
-        <h3 className="text-white font-bold text-lg drop-shadow-sm line-clamp-1">
+      <div className="flex-1 min-w-0">
+        <h2 className="text-base font-medium line-clamp-1">
+          {overseas && `${countryFlag(trip.default_country)} `}
           {trip.title}
-        </h3>
+        </h2>
+        <p className="text-sm text-muted">{when}</p>
+        <p className="text-xs text-subtle tabular-nums">
+          {[trip.destination, status, ...facts].filter(Boolean).join('・')}
+        </p>
       </div>
-
-      <div className="p-3">
-        <div className="flex items-center gap-2 text-xs text-muted">
-          <span>{dateRange(trip.start_date, trip.end_date)}</span>
-          <span className="text-subtle">・</span>
-          <span>{n === 0 ? '日帰り' : `${n}泊${n + 1}日`}</span>
-          {trip.destination && (
-            <>
-              <span className="text-subtle">・</span>
-              <span className="flex items-center gap-0.5 line-clamp-1">
-                <MapPin className="w-3 h-3 shrink-0" />
-                {trip.destination}
-              </span>
-            </>
-          )}
-        </div>
-
-        <div className="mt-2.5 flex items-center gap-4 text-sm">
-          <span className="flex items-center gap-1 text-muted">
-            <Camera className="w-4 h-4" />
-            {stats?.logCount ?? 0}
-          </span>
-          <span className="flex items-center gap-1 font-medium">
-            <Wallet className="w-4 h-4 text-accent3" />
-            {yen(stats?.totalJpy ?? 0)}
-          </span>
-          {trip.budget != null && (
-            <span className="text-xs text-subtle ml-auto">
-              予算 {yen(trip.budget)}
-            </span>
-          )}
-        </div>
-      </div>
+      <ChevronRight className="w-4 h-4 shrink-0 text-subtle" />
     </Link>
   )
 }

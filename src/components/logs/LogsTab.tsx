@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus, Loader2, Star, MapPin } from 'lucide-react'
+import { Plus, Loader2, Star } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { ja } from 'date-fns/locale'
 import type { Trip, VisitLog, Profile } from '@/types'
@@ -78,25 +78,20 @@ export default function LogsTab({
   return (
     <div>
       {logs.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
-          <div className="mx-auto w-11 h-11 rounded-full bg-accent/10 flex items-center justify-center">
-            <MapPin className="w-5 h-5 text-accent" />
-          </div>
-          <p className="mt-3 text-sm text-muted">
-            訪れた場所を記録して、旅の思い出を残しましょう。
-          </p>
-        </div>
+        <p className="border-y border-border py-6 text-sm text-muted">
+          記録はまだありません。訪れた場所と日時、写真、感想を残せます。
+        </p>
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-8">
           {groups.map((g) => (
             <div key={g.date}>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-sm font-semibold text-accent">
+              <div className="flex items-baseline gap-2 pb-2 border-b border-border">
+                <span className="text-lg font-semibold">
                   {format(parseISO(g.date), 'M月d日(E)', { locale: ja })}
                 </span>
                 <span className="text-xs text-subtle">{g.items.length}件</span>
               </div>
-              <div className="space-y-2">
+              <div className="divide-y divide-border">
                 {g.items.map((log) => (
                   <LogCard
                     key={log.id}
@@ -120,7 +115,7 @@ export default function LogsTab({
       {canEdit && (
         <button
           onClick={() => setForm({ editing: null })}
-          className="mt-4 w-full rounded-xl border border-dashed border-border text-sm text-accent py-2.5 flex items-center justify-center gap-1"
+          className="mt-4 w-full rounded-xl border border-border text-sm text-accent py-3 flex items-center justify-center gap-1"
         >
           <Plus className="w-4 h-4" /> 記録を追加
         </button>
@@ -172,36 +167,38 @@ function LogCard({
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl border border-border bg-surface overflow-hidden ${
-        onClick ? 'cursor-pointer active:scale-[0.99] transition' : ''
+      className={`py-4 ${
+        onClick ? 'cursor-pointer active:bg-surface2 transition' : ''
       }`}
     >
       {photoUrl && (
-        <img src={photoUrl} alt="" className="w-full h-40 object-cover" />
+        <img src={photoUrl} alt="" className="w-full h-48 object-cover rounded-xl mb-3" />
       )}
-      <div className="p-3.5">
+      <div>
         <div className="flex items-start gap-3">
-          <div className="w-12 shrink-0 text-sm font-medium text-accent tabular-nums">
+          <div className="w-12 shrink-0 text-sm font-medium tabular-nums leading-7">
             {time}
           </div>
           <div className="flex-1 min-w-0">
             <p className="font-medium line-clamp-1">
-              {cat && <span className="mr-1">{cat.emoji}</span>}
+              {cat && (
+                <cat.icon className="inline w-4 h-4 mr-1.5 -mt-0.5 text-muted" />
+              )}
               {log.place_name}
             </p>
-            <div className="flex items-center gap-2 mt-0.5 text-xs text-muted">
+            <div className="flex flex-wrap items-center gap-x-2 mt-0.5 text-xs text-muted">
               {place && <span>{place}</span>}
               {log.rating ? (
                 <span className="flex items-center gap-0.5">
                   {Array.from({ length: log.rating }).map((_, i) => (
                     <Star
                       key={i}
-                      className="w-3 h-3 fill-amber-400 text-amber-400"
+                      className="w-3 h-3 fill-accent text-accent"
                     />
                   ))}
                 </span>
               ) : null}
-              {spentJpy ? <span>💴 {yen(spentJpy)}</span> : null}
+              {spentJpy ? <span>支出 {yen(spentJpy)}</span> : null}
             </div>
             {log.note && (
               <p className="text-sm text-muted mt-1 whitespace-pre-wrap">

@@ -1,5 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { Loader2, Trash2 } from 'lucide-react'
+import {
+  Loader2,
+  Trash2,
+  Plane,
+  BedDouble,
+  TrainFront,
+  Ellipsis,
+  type LucideIcon,
+} from 'lucide-react'
 import Modal, { modalInputCls } from '@/components/layout/Modal'
 import {
   createBooking,
@@ -11,12 +19,12 @@ import { isoToLocalInput, localInputToIso } from '@/utils/format'
 import { errMsg } from '@/utils/error'
 import type { Booking, BookingType } from '@/types'
 
-export const BOOKING_TYPES: { key: BookingType; label: string; emoji: string }[] =
+export const BOOKING_TYPES: { key: BookingType; label: string; icon: LucideIcon }[] =
   [
-    { key: 'flight', label: '航空券', emoji: '✈️' },
-    { key: 'hotel', label: '宿泊', emoji: '🏨' },
-    { key: 'transport', label: '移動', emoji: '🚄' },
-    { key: 'other', label: 'その他', emoji: '📌' },
+    { key: 'flight', label: '航空券', icon: Plane },
+    { key: 'hotel', label: '宿泊', icon: BedDouble },
+    { key: 'transport', label: '移動', icon: TrainFront },
+    { key: 'other', label: 'その他', icon: Ellipsis },
   ]
 
 export default function BookingForm({
@@ -99,13 +107,13 @@ export default function BookingForm({
               key={t.key}
               type="button"
               onClick={() => setType(t.key)}
-              className={`rounded-xl py-2.5 flex flex-col items-center gap-1 text-xs transition ${
+              className={`rounded-xl py-3 flex flex-col items-center gap-1 text-xs transition ${
                 type === t.key
                   ? 'bg-accent/10 ring-2 ring-accent text-accent'
                   : 'bg-surface2 text-muted'
               }`}
             >
-              <span className="text-lg">{t.emoji}</span>
+              <t.icon className="w-5 h-5" />
               {t.label}
             </button>
           ))}
@@ -230,7 +238,7 @@ export default function BookingForm({
           <button
             type="submit"
             disabled={busy}
-            className="flex-1 rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
+            className="flex-1 rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
           >
             {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : '保存'}
           </button>

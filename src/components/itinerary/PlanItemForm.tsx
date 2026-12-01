@@ -1,5 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { Loader2, Trash2 } from 'lucide-react'
+import {
+  Loader2,
+  Trash2,
+  TrainFront,
+  Utensils,
+  Landmark,
+  ShoppingBag,
+  BedDouble,
+  Ellipsis,
+  type LucideIcon,
+} from 'lucide-react'
 import Modal, { modalInputCls } from '@/components/layout/Modal'
 import {
   createPlanItem,
@@ -10,13 +20,13 @@ import {
 import { errMsg } from '@/utils/error'
 import type { PlanItem, PlanCategory } from '@/types'
 
-export const PLAN_CATEGORIES: { key: PlanCategory; emoji: string }[] = [
-  { key: '移動', emoji: '🚕' },
-  { key: '食事', emoji: '🍚' },
-  { key: '観光', emoji: '📸' },
-  { key: '買い物', emoji: '🛍️' },
-  { key: '宿泊', emoji: '🛏️' },
-  { key: 'その他', emoji: '📌' },
+export const PLAN_CATEGORIES: { key: PlanCategory; icon: LucideIcon }[] = [
+  { key: '移動', icon: TrainFront },
+  { key: '食事', icon: Utensils },
+  { key: '観光', icon: Landmark },
+  { key: '買い物', icon: ShoppingBag },
+  { key: '宿泊', icon: BedDouble },
+  { key: 'その他', icon: Ellipsis },
 ]
 
 export default function PlanItemForm({
@@ -125,7 +135,7 @@ export default function PlanItemForm({
                     : 'bg-surface2 text-muted'
                 }`}
               >
-                <span>{c.emoji}</span>
+                <c.icon className="w-4 h-4" />
                 {c.key}
               </button>
             ))}
@@ -172,7 +182,7 @@ export default function PlanItemForm({
           <button
             type="submit"
             disabled={busy}
-            className="flex-1 rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
+            className="flex-1 rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
           >
             {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : '保存'}
           </button>

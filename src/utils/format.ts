@@ -38,6 +38,14 @@ export function dateRange(start: string, end: string): string {
   return `${shortDate(start)}〜${shortDate(end)}`
 }
 
+/** 予算との差を言葉にする（TRIP-06）。予算が無い旅行では空文字。 */
+export function budgetDiffText(total: number, budget: number | null): string {
+  if (budget == null || budget <= 0) return ''
+  const diff = budget - total
+  if (diff === 0) return '予算ちょうど'
+  return diff > 0 ? `予算の残り ${yen(diff)}` : `予算を ${yen(-diff)} 超過`
+}
+
 /** 日付＋時刻の timestamptz を 'M/d(E) HH:mm' に（端末のローカル時刻）。 */
 export function fmtDateTime(iso: string | null | undefined): string {
   if (!iso) return ''
@@ -83,13 +91,19 @@ export function tripStatus(start: string, end: string): TripStatus {
   return 'ongoing'
 }
 
-export const STATUS_META: Record<
-  TripStatus,
-  { label: string; cls: string }
-> = {
-  upcoming: { label: '計画中', cls: 'bg-accent/10 text-accent' },
-  ongoing: { label: '旅行中', cls: 'bg-accent3/15 text-accent3' },
-  past: { label: '完了', cls: 'bg-surface2 text-muted' },
+/** 一覧に出す状態の文言（TRIP-05）。終わった旅行は「おわった」タブで分かるので空にする。 */
+export function tripStatusText(start: string, end: string): string {
+  const today = parseISO(format(new Date(), 'yyyy-MM-dd')).getTime()
+  // 夏時間のある地域でもずれないよう日数は四捨五入する
+  const diff = Math.round((parseISO(start).getTime() - today) / 86400000)
+  switch (tripStatus(start, end)) {
+    case 'upcoming':
+      return `出発まであと${diff}日`
+    case 'ongoing':
+      return `旅行中・${1 - diff}日目`
+    default:
+      return ''
+  }
 }
 
 /** 泊数（終了日−開始日）。同日は0泊。 */

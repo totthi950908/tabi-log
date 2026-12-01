@@ -49,8 +49,8 @@ export default function MapPage() {
   const visitedCountries = [...countries].filter((c) => c !== 'JP')
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-safe-top pb-nav-safe">
-      <h1 className="text-xl font-bold">マップ</h1>
+    <div className="max-w-md mx-auto px-4 pt-safe-top pb-nav-safe">
+      <h1 className="text-xl font-semibold">マップ</h1>
 
       <div className="mt-3 flex rounded-xl bg-surface2 p-1">
         <TabBtn active={tab === 'jp'} onClick={() => setTab('jp')}>
@@ -68,26 +68,26 @@ export default function MapPage() {
       ) : error ? (
         <p className="mt-6 text-sm text-danger">{error}</p>
       ) : tab === 'jp' ? (
-        <div className="mt-5">
+        <div className="mt-6">
           <Achievement value={prefCount} total={47} unit="都道府県" />
-          <div className="mt-5 rounded-2xl border border-border bg-surface p-3">
+          <div className="mt-6">
             <SvgMap map={japanMap} visited={visitedPrefIds} />
           </div>
         </div>
       ) : (
-        <div className="mt-5">
+        <div className="mt-6">
           <Achievement value={visitedCountries.length} total={null} unit="か国" />
-          <div className="mt-5 rounded-2xl border border-border bg-surface p-3">
+          <div className="mt-6">
             <SvgMap map={worldMap} visited={visitedCountryIds} />
           </div>
           {visitedCountries.length > 0 && (
-            <div className="mt-5 grid grid-cols-2 gap-2">
+            <div className="mt-6 border-t border-border divide-y divide-border">
               {orderCountries(visitedCountries).map((code) => (
                 <div
                   key={code}
-                  className="flex items-center gap-2 rounded-2xl border border-border bg-surface p-3"
+                  className="flex items-center gap-3 py-3"
                 >
-                  <span className="text-2xl">{countryFlag(code)}</span>
+                  <span className="text-xl">{countryFlag(code)}</span>
                   <span className="text-sm font-medium line-clamp-1">
                     {countryName(code)}
                   </span>
@@ -120,42 +120,26 @@ function Achievement({
   unit: string
 }) {
   const pct = total ? Math.round((value / total) * 100) : 0
-  const r = 34
-  const circ = 2 * Math.PI * r
-  const dash = total ? (pct / 100) * circ : 0
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-border bg-surface p-5">
-      <div className="relative w-20 h-20 shrink-0">
-        <svg viewBox="0 0 80 80" className="w-20 h-20 -rotate-90">
-          <circle cx="40" cy="40" r={r} fill="none" stroke="#e2e8f0" strokeWidth="7" />
-          {total && (
-            <circle
-              cx="40"
-              cy="40"
-              r={r}
-              fill="none"
-              stroke="#0ea5e9"
-              strokeWidth="7"
-              strokeLinecap="round"
-              strokeDasharray={`${dash} ${circ}`}
-            />
-          )}
-        </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-xl font-bold">{value}</span>
-        </div>
-      </div>
-      <div>
-        <p className="text-2xl font-bold">
-          {value}
-          {total && <span className="text-base text-muted"> / {total}</span>}
-          <span className="text-base text-muted ml-1">{unit}</span>
-        </p>
-        <p className="text-sm text-muted mt-0.5">
-          {total ? `達成率 ${pct}%` : 'これまでに訪れた国'}
-        </p>
-      </div>
+    <div>
+      <p className="text-sm text-muted">
+        {total ? '訪れた都道府県' : '訪れた国（日本を除く）'}
+      </p>
+      <p className="text-3xl font-semibold tabular-nums">
+        {value}
+        <span className="ml-1 text-base font-normal text-muted">
+          {total ? `／ ${total} ${unit}` : unit}
+        </span>
+      </p>
+      {total && (
+        <>
+          <div className="mt-2 h-1.5 bg-surface2">
+            <div className="h-full bg-accent" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="mt-1 text-xs text-muted">達成率 {pct}%</p>
+        </>
+      )}
     </div>
   )
 }

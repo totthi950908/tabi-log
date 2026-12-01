@@ -10,7 +10,7 @@ export default function PrivacyPage({ onBack }: { onBack?: () => void }) {
   const back = onBack ?? (() => navigate(-1))
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-safe-top pb-nav-safe">
+    <div className="max-w-md mx-auto px-4 pt-safe-top pb-nav-safe">
       <div className="flex items-center gap-2">
         <button
           onClick={back}
@@ -18,10 +18,10 @@ export default function PrivacyPage({ onBack }: { onBack?: () => void }) {
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-lg font-bold">プライバシーポリシー</h1>
+        <h1 className="text-lg font-semibold">プライバシーポリシー</h1>
       </div>
 
-      <div className="mt-5 space-y-6 text-sm leading-relaxed text-ink">
+      <div className="mt-6 space-y-6 text-sm leading-relaxed text-ink">
         <p className="text-muted">
           「たびろぐ」（以下「本アプリ」）における、利用者の情報の取り扱いについて定めます。
         </p>
@@ -97,7 +97,7 @@ function Section({
 }) {
   return (
     <section>
-      <h2 className="font-bold mb-1.5">{title}</h2>
+      <h2 className="font-semibold mb-1.5">{title}</h2>
       <div className="text-muted">{children}</div>
     </section>
   )
@@ -105,7 +105,7 @@ function Section({
 
 function List({ items }: { items: string[] }) {
   return (
-    <ul className="mt-1.5 space-y-1">
+    <ul className="mt-2 space-y-1">
       {items.map((it, i) => (
         <li key={i} className="flex gap-2">
           <span className="text-subtle">・</span>

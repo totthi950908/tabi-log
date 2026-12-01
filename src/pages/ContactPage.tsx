@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, Loader2, CheckCircle2 } from 'lucide-react'
+import { ChevronLeft, Loader2 } from 'lucide-react'
 
 const CATEGORIES = ['バグ報告', '機能のご要望', '使い方のご質問', 'その他']
 
@@ -60,7 +60,7 @@ export default function ContactPage({ onBack }: { onBack?: () => void }) {
     'w-full rounded-xl border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-accent'
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-safe-top pb-nav-safe">
+    <div className="max-w-md mx-auto px-4 pt-safe-top pb-nav-safe">
       <div className="flex items-center gap-2">
         <button
           onClick={back}
@@ -68,13 +68,12 @@ export default function ContactPage({ onBack }: { onBack?: () => void }) {
         >
           <ChevronLeft className="w-5 h-5" />
         </button>
-        <h1 className="text-lg font-bold">お問い合わせ・ご要望</h1>
+        <h1 className="text-lg font-semibold">お問い合わせ・ご要望</h1>
       </div>
 
       {sent ? (
         <div className="mt-10 flex flex-col items-center text-center gap-3">
-          <CheckCircle2 className="w-14 h-14 text-accent2" />
-          <h2 className="text-lg font-bold">送信しました</h2>
+          <h2 className="text-lg font-semibold">送信しました</h2>
           <p className="text-sm text-muted leading-relaxed">
             ありがとうございます。<br />
             返信先メールをご記入いただいた場合、内容を確認のうえご連絡します。
@@ -87,9 +86,9 @@ export default function ContactPage({ onBack }: { onBack?: () => void }) {
           </button>
         </div>
       ) : (
-        <div className="mt-5 space-y-4">
+        <div className="mt-6 space-y-4">
           <p className="text-sm text-muted leading-relaxed">
-            バグ報告・機能のご要望・ご質問など、お気軽にお送りください。
+            不具合・ご要望・ご質問を送れます。返信が必要な場合はメールアドレスをご記入ください。
           </p>
 
           <div>
@@ -99,7 +98,7 @@ export default function ContactPage({ onBack }: { onBack?: () => void }) {
                 <button
                   key={c}
                   onClick={() => setCategory(c)}
-                  className={`rounded-xl px-3 py-1.5 text-sm font-medium transition ${
+                  className={`rounded-xl px-3 py-2 text-sm font-medium transition ${
                     category === c
                       ? 'bg-accent/10 ring-2 ring-accent text-accent'
                       : 'bg-surface2 text-muted'
@@ -152,7 +151,7 @@ export default function ContactPage({ onBack }: { onBack?: () => void }) {
           <button
             onClick={submit}
             disabled={loading}
-            className="w-full rounded-xl gradient-bg text-white font-medium py-3.5 flex items-center justify-center gap-2 disabled:opacity-60"
+            className="w-full rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : '送信する'}
           </button>

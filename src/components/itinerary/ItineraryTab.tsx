@@ -1,11 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import {
-  Plus,
-  Loader2,
-  ExternalLink,
-  Ticket,
-  CalendarDays,
-} from 'lucide-react'
+import { Plus, Loader2, ExternalLink } from 'lucide-react'
 import type { Trip, Booking, PlanItem } from '@/types'
 import { listBookings, listPlanItems } from '@/lib/plan'
 import { errMsg } from '@/utils/error'
@@ -87,13 +81,11 @@ export default function ItineraryTab({
       ]
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* ===== 予約 ===== */}
       <section>
         <div className="flex items-center justify-between mb-2">
-          <h3 className="flex items-center gap-1.5 font-semibold text-sm">
-            <Ticket className="w-4 h-4 text-accent2" /> 予約
-          </h3>
+          <h3 className="font-semibold text-lg">予約</h3>
           {canEdit && (
             <button
               onClick={() => setBookingForm({ editing: null })}
@@ -105,7 +97,7 @@ export default function ItineraryTab({
         </div>
 
         {bookings.length > 0 && (
-          <div className="space-y-2">
+          <div className="border-y border-border divide-y divide-border">
             {bookings.map((b) => (
               <BookingCard
                 key={b.id}
@@ -120,21 +112,19 @@ export default function ItineraryTab({
 
         {/* まだ手配していない種類だけ「探す」を出す（自然な予約誘導） */}
         {searchKinds.length > 0 && (
-          <div className={bookings.length > 0 ? 'mt-2' : ''}>
+          <div className={bookings.length > 0 ? 'mt-4' : ''}>
             <BookingLinks trip={trip} kinds={searchKinds} />
           </div>
         )}
 
         {bookings.length === 0 && searchKinds.length === 0 && (
-          <EmptyBox text="航空券やホテルの予約を登録できます" />
+          <EmptyBox text="登録された予約はありません" />
         )}
       </section>
 
       {/* ===== 日程 ===== */}
       <section>
-        <h3 className="flex items-center gap-1.5 font-semibold text-sm mb-2">
-          <CalendarDays className="w-4 h-4 text-accent2" /> 日程
-        </h3>
+        <h3 className="font-semibold text-lg mb-2">日程</h3>
 
         {/* 日タブ */}
         <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
@@ -142,9 +132,9 @@ export default function ItineraryTab({
             <button
               key={d}
               onClick={() => setActiveDay(d)}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              className={`shrink-0 rounded-lg px-3 py-2 text-xs font-medium transition ${
                 activeDay === d
-                  ? 'gradient-bg text-white'
+                  ? 'bg-accent text-white'
                   : 'bg-surface2 text-muted'
               }`}
             >
@@ -158,7 +148,7 @@ export default function ItineraryTab({
           {dayItems.length === 0 ? (
             <EmptyBox text={`${jpDate(activeDay)} の予定はまだありません`} />
           ) : (
-            <div className="space-y-2">
+            <div className="border-y border-border divide-y divide-border">
               {dayItems.map((it) => (
                 <PlanItemRow
                   key={it.id}
@@ -176,7 +166,7 @@ export default function ItineraryTab({
           {canEdit && (
             <button
               onClick={() => setPlanForm({ day: activeDay, editing: null })}
-              className="mt-2 w-full rounded-xl border border-dashed border-border text-sm text-accent py-2.5 flex items-center justify-center gap-1"
+              className="mt-2 w-full rounded-xl border border-border text-sm text-accent py-3 flex items-center justify-center gap-1"
             >
               <Plus className="w-4 h-4" /> この日に予定を追加
             </button>
@@ -238,12 +228,12 @@ function BookingCard({
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl border border-border bg-surface p-3.5 ${
-        onClick ? 'cursor-pointer active:scale-[0.99] transition' : ''
+      className={`py-3 ${
+        onClick ? 'cursor-pointer active:bg-surface2 transition' : ''
       }`}
     >
       <div className="flex items-start gap-3">
-        <span className="text-xl">{meta?.emoji}</span>
+        {meta && <meta.icon className="w-5 h-5 mt-1 shrink-0 text-muted" />}
         <div className="flex-1 min-w-0">
           <p className="font-medium line-clamp-1">{booking.title}</p>
           {route && <p className="text-sm text-muted">{route}</p>}
@@ -289,16 +279,18 @@ function PlanItemRow({
   return (
     <div
       onClick={onClick}
-      className={`flex gap-3 rounded-2xl border border-border bg-surface p-3 ${
-        onClick ? 'cursor-pointer active:scale-[0.99] transition' : ''
+      className={`flex gap-3 py-3 ${
+        onClick ? 'cursor-pointer active:bg-surface2 transition' : ''
       }`}
     >
-      <div className="w-12 shrink-0 text-sm font-medium text-accent tabular-nums">
+      <div className="w-12 shrink-0 text-sm font-medium tabular-nums leading-7">
         {item.start_time ? item.start_time.slice(0, 5) : '—'}
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-medium line-clamp-1">
-          {cat && <span className="mr-1">{cat.emoji}</span>}
+          {cat && (
+            <cat.icon className="inline w-4 h-4 mr-1.5 -mt-0.5 text-muted" />
+          )}
           {item.title}
         </p>
         {item.place && <p className="text-xs text-muted">{item.place}</p>}
@@ -314,8 +306,6 @@ function PlanItemRow({
 
 function EmptyBox({ text }: { text: string }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-surface p-6 text-center">
-      <p className="text-sm text-muted">{text}</p>
-    </div>
+    <p className="border-y border-border py-6 text-sm text-muted">{text}</p>
   )
 }

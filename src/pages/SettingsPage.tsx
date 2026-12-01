@@ -71,11 +71,11 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="max-w-md mx-auto px-5 pt-safe-top pb-nav-safe">
-      <h1 className="text-xl font-bold">設定</h1>
+    <div className="max-w-md mx-auto px-4 pt-safe-top pb-nav-safe">
+      <h1 className="text-xl font-semibold">設定</h1>
 
-      <section className="mt-6 rounded-2xl border border-border bg-surface p-5">
-        <h2 className="text-sm font-semibold text-muted">プロフィール</h2>
+      <section className="mt-6">
+        <h2 className="text-lg font-semibold">プロフィール</h2>
 
         <div className="mt-4 flex items-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-surface2 flex items-center justify-center text-3xl">
@@ -89,13 +89,13 @@ export default function SettingsPage() {
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               maxLength={20}
-              className="w-full rounded-xl border border-border bg-bg px-3 py-2.5 text-sm outline-none focus:border-accent"
+              className="w-full rounded-xl border border-border bg-bg px-3 py-3 text-sm outline-none focus:border-accent"
               placeholder="たびびと"
             />
           </div>
         </div>
 
-        <label className="block text-xs font-medium text-muted mt-5 mb-2">
+        <label className="block text-xs font-medium text-muted mt-6 mb-2">
           アイコン（絵文字）
         </label>
         <div className="grid grid-cols-8 gap-2">
@@ -119,7 +119,7 @@ export default function SettingsPage() {
         <button
           onClick={save}
           disabled={saving}
-          className="mt-5 w-full rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-60"
+          className="mt-6 w-full rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-60"
         >
           {saving ? (
             <Loader2 className="w-5 h-5 animate-spin" />
@@ -133,7 +133,7 @@ export default function SettingsPage() {
         </button>
       </section>
 
-      <section className="mt-4 rounded-2xl border border-border bg-surface p-5">
+      <section className="mt-8 border-t border-border pt-6">
         <p className="text-sm text-muted">ログイン中</p>
         <p className="text-sm font-medium break-all">{user?.email}</p>
         <button
@@ -145,8 +145,8 @@ export default function SettingsPage() {
       </section>
 
       {/* 危険ゾーン */}
-      <section className="mt-4 rounded-2xl border border-danger/30 bg-surface p-5">
-        <p className="flex items-center gap-1.5 text-sm font-medium text-danger">
+      <section className="mt-8 border-t border-border pt-6">
+        <p className="flex items-center gap-2 text-sm font-medium text-danger">
           <AlertTriangle className="w-4 h-4" /> アカウントの削除
         </p>
         <p className="mt-2 text-xs text-muted leading-relaxed">
@@ -154,7 +154,7 @@ export default function SettingsPage() {
         </p>
         <button
           onClick={() => setConfirmDel(true)}
-          className="mt-4 w-full rounded-xl bg-danger/10 text-danger font-medium py-3"
+          className="mt-4 w-full rounded-xl border border-danger/40 text-danger font-medium py-3"
         >
           アカウントを削除する
         </button>
@@ -205,10 +205,10 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-surface p-5"
+        className="w-full max-w-sm rounded-2xl bg-surface p-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="font-bold text-danger flex items-center gap-1.5">
+        <h3 className="font-semibold text-danger flex items-center gap-2">
           <AlertTriangle className="w-5 h-5" /> 本当に削除しますか？
         </h3>
         <p className="mt-2 text-sm text-muted leading-relaxed">
@@ -221,7 +221,7 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
           className="mt-3 w-full rounded-xl border border-border bg-bg px-4 py-3 text-sm outline-none focus:border-danger"
         />
         {error && <p className="mt-2 text-sm text-danger">{error}</p>}
-        <div className="mt-5 flex gap-2">
+        <div className="mt-6 flex gap-2">
           <button
             onClick={onClose}
             className="flex-1 rounded-xl border border-border py-3 text-sm font-medium"

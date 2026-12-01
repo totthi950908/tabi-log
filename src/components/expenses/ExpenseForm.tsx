@@ -1,5 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { Loader2, Trash2 } from 'lucide-react'
+import {
+  Loader2,
+  Trash2,
+  TrainFront,
+  BedDouble,
+  Utensils,
+  Landmark,
+  Gift,
+  Ellipsis,
+  type LucideIcon,
+} from 'lucide-react'
 import Modal, { modalInputCls } from '@/components/layout/Modal'
 import {
   createExpense,
@@ -17,13 +27,13 @@ import type {
   VisitLog,
 } from '@/types'
 
-export const EXPENSE_CATEGORIES: { key: ExpenseCategory; emoji: string }[] = [
-  { key: '交通費', emoji: '🚄' },
-  { key: '宿泊費', emoji: '🏨' },
-  { key: '食費', emoji: '🍚' },
-  { key: '観光費', emoji: '🎡' },
-  { key: 'お土産', emoji: '🎁' },
-  { key: 'その他', emoji: '📌' },
+export const EXPENSE_CATEGORIES: { key: ExpenseCategory; icon: LucideIcon }[] = [
+  { key: '交通費', icon: TrainFront },
+  { key: '宿泊費', icon: BedDouble },
+  { key: '食費', icon: Utensils },
+  { key: '観光費', icon: Landmark },
+  { key: 'お土産', icon: Gift },
+  { key: 'その他', icon: Ellipsis },
 ]
 
 export default function ExpenseForm({
@@ -142,7 +152,7 @@ export default function ExpenseForm({
             />
           </div>
           {hasForeign && currency !== 'JPY' && amtNum > 0 && (
-            <p className="mt-1.5 text-xs text-muted text-right">
+            <p className="mt-2 text-xs text-muted text-right">
               ≈ {yen(jpyPreview)}
             </p>
           )}
@@ -165,7 +175,7 @@ export default function ExpenseForm({
                     : 'bg-surface2 text-muted'
                 }`}
               >
-                <span>{c.emoji}</span>
+                <c.icon className="w-4 h-4" />
                 {c.key}
               </button>
             ))}
@@ -238,7 +248,7 @@ export default function ExpenseForm({
 
         {hasForeign && (
           <p className="text-xs text-subtle leading-relaxed">
-            ⚠️ 円換算額は設定レート（1 {trip.local_currency} ={' '}
+            円換算額は設定レート（1 {trip.local_currency} ={' '}
             {trip.exchange_rate} 円）に基づく概算です。カード決済では実際の請求額と異なる場合があります。
           </p>
         )}
@@ -259,7 +269,7 @@ export default function ExpenseForm({
           <button
             type="submit"
             disabled={busy}
-            className="flex-1 rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
+            className="flex-1 rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center disabled:opacity-60"
           >
             {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : '保存'}
           </button>

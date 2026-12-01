@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Plane, Mail, Loader2, CheckCircle2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import ContactPage from '@/pages/ContactPage'
 import PrivacyPage from '@/pages/PrivacyPage'
@@ -70,10 +70,7 @@ export default function AuthPage() {
     return (
       <Shell>
         <div className="rounded-2xl border border-border bg-surface p-6 text-center">
-          <div className="mx-auto w-12 h-12 rounded-full bg-accent2/10 flex items-center justify-center">
-            <Mail className="w-6 h-6 text-accent2" />
-          </div>
-          <h2 className="mt-4 font-bold text-lg">確認メールを送りました</h2>
+          <h2 className="font-semibold text-lg">確認メールを送りました</h2>
           <p className="mt-2 text-sm text-muted leading-relaxed">
             <span className="text-ink font-medium break-all">{sentTo}</span>{' '}
             宛のメールを開いて、確認リンクをタップしてください。リンクを開くと自動でログインされます。
@@ -97,10 +94,7 @@ export default function AuthPage() {
     return (
       <Shell>
         <div className="rounded-2xl border border-border bg-surface p-6 text-center">
-          <div className="mx-auto w-12 h-12 rounded-full bg-accent/10 flex items-center justify-center">
-            <Mail className="w-6 h-6 text-accent" />
-          </div>
-          <h2 className="mt-4 font-bold text-lg">再設定メールを送りました</h2>
+          <h2 className="font-semibold text-lg">再設定メールを送りました</h2>
           <p className="mt-2 text-sm text-muted leading-relaxed">
             <span className="text-ink font-medium break-all">{resetSentTo}</span>{' '}
             宛のメールを開いて、リンクをタップすると新しいパスワードを設定できます。
@@ -127,7 +121,7 @@ export default function AuthPage() {
           onSubmit={handleSubmit}
           className="rounded-2xl border border-border bg-surface p-6"
         >
-          <h2 className="font-bold text-lg">パスワードの再設定</h2>
+          <h2 className="font-semibold text-lg">パスワードの再設定</h2>
           <p className="mt-1 mb-5 text-sm text-muted leading-relaxed">
             登録したメールアドレスに、再設定用のリンクを送ります。
           </p>
@@ -150,7 +144,7 @@ export default function AuthPage() {
           <button
             type="submit"
             disabled={busy}
-            className="mt-6 w-full rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-60"
+            className="mt-6 w-full rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-60"
           >
             {busy ? <Loader2 className="w-5 h-5 animate-spin" /> : '再設定メールを送る'}
           </button>
@@ -222,7 +216,7 @@ export default function AuthPage() {
         <button
           type="submit"
           disabled={busy}
-          className="mt-6 w-full rounded-xl gradient-bg text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-60"
+          className="mt-6 w-full rounded-xl bg-accent text-white font-medium py-3 flex items-center justify-center gap-2 disabled:opacity-60"
         >
           {busy ? (
             <Loader2 className="w-5 h-5 animate-spin" />
@@ -247,8 +241,7 @@ export default function AuthPage() {
         )}
 
         {mode === 'signup' && (
-          <p className="mt-3 text-xs text-subtle flex items-start gap-1.5">
-            <CheckCircle2 className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+          <p className="mt-3 text-xs text-subtle">
             登録後、確認メールのリンクをタップするとログインできます。
           </p>
         )}
@@ -277,11 +270,8 @@ export default function AuthPage() {
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-full flex flex-col items-center justify-center px-6">
-      <div className="w-14 h-14 rounded-2xl gradient-bg flex items-center justify-center shadow-lg shadow-accent/20">
-        <Plane className="w-7 h-7 text-white" strokeWidth={2.2} />
-      </div>
-      <h1 className="mt-4 text-2xl font-bold gradient-text">たびろぐ</h1>
-      <p className="mt-1 text-xs text-muted">旅の記録と旅費を、旅行ごとに</p>
+      <h1 className="text-2xl font-semibold">たびろぐ</h1>
+      <p className="mt-1 text-sm text-muted">旅の記録と旅費を、旅行ごとに</p>
       <div className="mt-6 w-full max-w-sm">{children}</div>
     </div>
   )
@@ -322,13 +312,13 @@ function PasswordChecklist({ value }: { value: string }) {
       {rules.map((r) => (
         <li
           key={r.label}
-          className={`flex items-center gap-1.5 text-xs ${
-            r.ok ? 'text-accent2' : 'text-subtle'
+          className={`flex items-center gap-2 text-xs ${
+            r.ok ? 'text-accent' : 'text-subtle'
           }`}
         >
           <span
             className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] ${
-              r.ok ? 'bg-accent2 text-white' : 'bg-surface2'
+              r.ok ? 'bg-accent text-white' : 'bg-surface2'
             }`}
           >
             {r.ok ? '✓' : ''}

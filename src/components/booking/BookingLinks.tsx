@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Plane, Building2, ExternalLink } from 'lucide-react'
+import { Plane, BedDouble, ExternalLink } from 'lucide-react'
 import Modal from '@/components/layout/Modal'
 import {
   FLIGHT_PROVIDERS,
@@ -37,22 +37,18 @@ export default function BookingLinks({
         {kinds.includes('flight') && (
           <button
             onClick={() => setSheet('flight')}
-            className="rounded-2xl border border-dashed border-border bg-surface p-3 flex items-center gap-2 active:scale-[0.99] transition"
+            className="rounded-xl border border-border bg-surface p-3 flex items-center justify-center gap-2 active:bg-surface2 transition"
           >
-            <div className="w-9 h-9 rounded-xl bg-accent/10 flex items-center justify-center">
-              <Plane className="w-5 h-5 text-accent" />
-            </div>
+            <Plane className="w-5 h-5 text-muted" />
             <span className="text-sm font-medium">航空券を探す</span>
           </button>
         )}
         {kinds.includes('hotel') && (
           <button
             onClick={() => setSheet('hotel')}
-            className="rounded-2xl border border-dashed border-border bg-surface p-3 flex items-center gap-2 active:scale-[0.99] transition"
+            className="rounded-xl border border-border bg-surface p-3 flex items-center justify-center gap-2 active:bg-surface2 transition"
           >
-            <div className="w-9 h-9 rounded-xl bg-accent2/10 flex items-center justify-center">
-              <Building2 className="w-5 h-5 text-accent2" />
-            </div>
+            <BedDouble className="w-5 h-5 text-muted" />
             <span className="text-sm font-medium">宿を探す</span>
           </button>
         )}
@@ -111,7 +107,7 @@ function ProviderSheet({
   const startLabel = kind === 'flight' ? '出発日' : 'チェックイン'
   const endLabel = kind === 'flight' ? '帰りの日' : 'チェックアウト'
   const dateCls =
-    'w-full rounded-xl border border-border bg-bg px-3 py-2.5 text-sm outline-none focus:border-accent'
+    'w-full rounded-xl border border-border bg-bg px-3 py-3 text-sm outline-none focus:border-accent'
 
   return (
     <Modal title={title} onClose={onClose}>
@@ -158,9 +154,9 @@ function ProviderSheet({
                   key={c}
                   type="button"
                   onClick={() => setCity(c)}
-                  className={`px-3 py-1.5 rounded-full text-sm transition ${
+                  className={`px-3 py-2 rounded-lg text-sm transition ${
                     city === c
-                      ? 'gradient-bg text-white font-medium'
+                      ? 'bg-accent text-white font-medium'
                       : 'bg-surface2 text-muted'
                   }`}
                 >
@@ -205,7 +201,7 @@ function ProviderSheet({
               href={p.build(params)}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-xl border border-border bg-surface p-3.5 active:scale-[0.99] transition"
+              className="flex items-center justify-between rounded-xl border border-border bg-surface p-4 active:bg-surface2 transition"
             >
               <div>
                 <p className="font-medium">{p.label}</p>
@@ -217,7 +213,7 @@ function ProviderSheet({
         </div>
 
         <p className="text-xs text-subtle leading-relaxed">
-          ⚠️ 外部サイト（PR）へ移動します。予約・支払いは各サイト上で行われます。当アプリは予約情報を受け取りません。
+          外部サイト（PR）へ移動します。予約・支払いは各サイト上で行われます。当アプリは予約情報を受け取りません。
         </p>
       </div>
     </Modal>

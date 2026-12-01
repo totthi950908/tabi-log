@@ -1,20 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Loader2, PieChart } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import type { Trip, ExpenseJpy, TripMember } from '@/types'
 import { listExpenses, listMembers } from '@/lib/expenses'
 import { errMsg } from '@/utils/error'
-import { yen } from '@/utils/format'
+import { yen, budgetDiffText } from '@/utils/format'
 import { EXPENSE_CATEGORIES } from './ExpenseForm'
 import RateNotice from './RateNotice'
-
-const BAR_COLORS = [
-  'bg-sky-400',
-  'bg-teal-400',
-  'bg-amber-400',
-  'bg-indigo-400',
-  'bg-rose-400',
-  'bg-slate-400',
-]
 
 export default function SummaryTab({ trip }: { trip: Trip }) {
   const [expenses, setExpenses] = useState<ExpenseJpy[]>([])
@@ -44,21 +35,16 @@ export default function SummaryTab({ trip }: { trip: Trip }) {
 
   if (total === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center">
-        <div className="mx-auto w-11 h-11 rounded-full bg-accent/10 flex items-center justify-center">
-          <PieChart className="w-5 h-5 text-accent" />
-        </div>
-        <p className="mt-3 text-sm text-muted">
-          支出を登録すると、ここに内訳が表示されます。
-        </p>
-      </div>
+      <p className="border-y border-border py-6 text-sm text-muted">
+        支出を登録すると、カテゴリ別と支払者別の合計が出ます。
+      </p>
     )
   }
 
   // カテゴリ別
   const byCat = EXPENSE_CATEGORIES.map((c) => ({
     label: c.key,
-    emoji: c.emoji,
+    icon: c.icon,
     total: expenses
       .filter((e) => (e.category ?? 'その他') === c.key)
       .reduce((s, e) => s + e.amount_jpy, 0),
@@ -82,56 +68,55 @@ export default function SummaryTab({ trip }: { trip: Trip }) {
       : null
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <RateNotice trip={trip} />
 
-      {/* 予算消化 */}
-      {trip.budget != null && trip.budget > 0 && (
-        <section className="rounded-2xl border border-border bg-surface p-4">
-          <div className="flex justify-between text-sm">
-            <span className="text-muted">予算</span>
-            <span className="font-medium">
-              {yen(total)} / {yen(trip.budget)}
-            </span>
-          </div>
-          <div className="mt-2 h-2.5 rounded-full bg-surface2 overflow-hidden">
-            <div
-              className={`h-full rounded-full ${
-                (budgetPct ?? 0) >= 100 ? 'bg-danger' : 'gradient-bg'
-              }`}
-              style={{ width: `${budgetPct}%` }}
-            />
-          </div>
-          <p className="mt-1 text-xs text-subtle text-right">
-            {budgetPct}% 消化
-            {total > trip.budget && `（${yen(total - trip.budget)}オーバー）`}
-          </p>
-        </section>
-      )}
+      {/* 総額と予算消化 */}
+      <section>
+        <p className="text-sm text-muted">総額（{expenses.length}件）</p>
+        <p className="text-3xl font-semibold tabular-nums">{yen(total)}</p>
+        {trip.budget != null && trip.budget > 0 && (
+          <>
+            <div className="mt-2 h-1.5 bg-surface2">
+              <div
+                className={`h-full ${
+                  total > trip.budget ? 'bg-danger' : 'bg-accent'
+                }`}
+                style={{ width: `${budgetPct}%` }}
+              />
+            </div>
+            <p className="mt-1 flex justify-between text-sm text-muted tabular-nums">
+              <span>予算 {yen(trip.budget)}</span>
+              <span className={total > trip.budget ? 'text-danger' : ''}>
+                {budgetDiffText(total, trip.budget)}
+              </span>
+            </p>
+          </>
+        )}
+      </section>
 
       {/* カテゴリ別 */}
       <section>
-        <h3 className="font-semibold text-sm mb-3">カテゴリ別</h3>
-        <div className="space-y-3">
-          {byCat.map((c, i) => {
+        <h3 className="font-semibold text-lg mb-3">カテゴリ別の内訳</h3>
+        <div className="space-y-4">
+          {byCat.map((c) => {
             const pct = Math.round((c.total / total) * 100)
             return (
               <div key={c.label}>
-                <div className="flex justify-between text-sm mb-1">
-                  <span>
-                    <span className="mr-1">{c.emoji}</span>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-2">
+                    <c.icon className="w-4 h-4 text-muted" />
                     {c.label}
                   </span>
-                  <span className="text-muted">
+                  <span className="tabular-nums">
                     {yen(c.total)}
-                    <span className="text-subtle ml-1">{pct}%</span>
+                    <span className="inline-block w-12 text-right text-muted">
+                      {pct}%
+                    </span>
                   </span>
                 </div>
-                <div className="h-2 rounded-full bg-surface2 overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
-                    style={{ width: `${pct}%` }}
-                  />
+                <div className="mt-1 h-1.5 bg-surface2">
+                  <div className="h-full bg-accent" style={{ width: `${pct}%` }} />
                 </div>
               </div>
             )
@@ -142,23 +127,20 @@ export default function SummaryTab({ trip }: { trip: Trip }) {
       {/* 支払者別 */}
       {byPayer.length > 0 && (
         <section>
-          <h3 className="font-semibold text-sm mb-3">誰がいくら払ったか</h3>
-          <div className="space-y-2">
+          <h3 className="font-semibold text-lg mb-2">誰がいくら払ったか</h3>
+          <div className="border-y border-border divide-y divide-border">
             {byPayer.map((p) => (
-              <div
-                key={p.user_id}
-                className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3"
-              >
-                <div className="w-9 h-9 rounded-full bg-surface2 flex items-center justify-center text-lg">
+              <div key={p.user_id} className="flex items-center gap-3 py-3">
+                <div className="w-8 h-8 rounded-full bg-surface2 flex items-center justify-center">
                   {p.emoji}
                 </div>
                 <span className="flex-1 text-sm">{p.display_name}</span>
-                <span className="font-semibold">{yen(p.total)}</span>
+                <span className="font-medium tabular-nums">{yen(p.total)}</span>
               </div>
             ))}
           </div>
           <p className="mt-2 text-xs text-subtle">
-            ※ 精算（誰が誰にいくら返すか）は今後の機能で対応予定です。
+            精算額（誰が誰にいくら返すか）は計算していません。
           </p>
         </section>
       )}

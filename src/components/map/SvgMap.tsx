@@ -25,7 +25,7 @@ export default function SvgMap({
           <path
             key={loc.id}
             d={loc.path}
-            fill={on ? 'url(#visited-grad)' : '#e2e8f0'}
+            className={on ? 'fill-accent' : 'fill-border'}
             stroke="#ffffff"
             strokeWidth={0.5}
           >
@@ -33,12 +33,6 @@ export default function SvgMap({
           </path>
         )
       })}
-      <defs>
-        <linearGradient id="visited-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#0ea5e9" />
-          <stop offset="1" stopColor="#14b8a6" />
-        </linearGradient>
-      </defs>
     </svg>
   )
 }

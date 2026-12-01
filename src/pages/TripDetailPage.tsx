@@ -5,17 +5,7 @@ import {
   useSearchParams,
   Link,
 } from 'react-router-dom'
-import {
-  ChevronLeft,
-  Pencil,
-  Trash2,
-  Loader2,
-  Map as MapIcon,
-  Camera,
-  Wallet,
-  PieChart,
-  Users,
-} from 'lucide-react'
+import { ChevronLeft, Pencil, Trash2, Loader2 } from 'lucide-react'
 import { useAuth } from '@/context/AuthContext'
 import { getTrip, deleteTrip, getMyRole } from '@/lib/trips'
 import type { Trip, Role } from '@/types'
@@ -30,12 +20,12 @@ import MembersTab from '@/components/members/MembersTab'
 
 type TabKey = 'plan' | 'logs' | 'expenses' | 'summary' | 'members'
 
-const TABS: { key: TabKey; label: string; icon: typeof Camera }[] = [
-  { key: 'plan', label: 'しおり', icon: MapIcon },
-  { key: 'logs', label: '記録', icon: Camera },
-  { key: 'expenses', label: '支出', icon: Wallet },
-  { key: 'summary', label: '集計', icon: PieChart },
-  { key: 'members', label: '仲間', icon: Users },
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'plan', label: 'しおり' },
+  { key: 'logs', label: '記録' },
+  { key: 'expenses', label: '支出' },
+  { key: 'summary', label: '集計' },
+  { key: 'members', label: '仲間' },
 ]
 
 export default function TripDetailPage() {
@@ -81,7 +71,7 @@ export default function TripDetailPage() {
 
   if (error || !trip) {
     return (
-      <div className="max-w-md mx-auto px-5 pt-safe-top">
+      <div className="max-w-md mx-auto px-4 pt-safe-top">
         <Link to="/" className="flex items-center gap-1 text-sm text-muted">
           <ChevronLeft className="w-4 h-4" /> ホームへ
         </Link>
@@ -98,80 +88,91 @@ export default function TripDetailPage() {
 
   return (
     <div className="max-w-md mx-auto pb-nav-safe">
-      {/* ヘッダー画像 */}
-      <div className="relative h-40 gradient-bg flex items-end">
-        <div className="absolute inset-0 pt-safe-top px-5 flex items-start justify-between">
-          <button
-            onClick={() => navigate('/')}
-            className="w-9 h-9 rounded-full bg-black/20 text-white flex items-center justify-center backdrop-blur"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          {isOwner && (
-            <div className="flex gap-2">
-              <Link
-                to={`/trips/${trip.id}/edit`}
-                className="w-9 h-9 rounded-full bg-black/20 text-white flex items-center justify-center backdrop-blur"
-              >
-                <Pencil className="w-4 h-4" />
-              </Link>
-              <button
-                onClick={() => setConfirmDel(true)}
-                className="w-9 h-9 rounded-full bg-black/20 text-white flex items-center justify-center backdrop-blur"
-              >
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-        </div>
-        <div className="px-5 pb-4 text-white">
-          {overseas && (
-            <span className="text-sm">
-              {countryFlag(trip.default_country)} {countryName(trip.default_country)}
-            </span>
-          )}
-          <h1 className="text-2xl font-bold drop-shadow-sm">{trip.title}</h1>
-        </div>
+      {/* 操作 */}
+      <div className="pt-safe-top px-4 flex items-center justify-between">
+        <button
+          onClick={() => navigate('/')}
+          className="-ml-2 w-10 h-10 flex items-center justify-center"
+          aria-label="ホームへ戻る"
+        >
+          <ChevronLeft className="w-6 h-6" />
+        </button>
+        {isOwner && (
+          <div className="flex -mr-2 text-muted">
+            <Link
+              to={`/trips/${trip.id}/edit`}
+              className="w-10 h-10 flex items-center justify-center"
+              aria-label="旅行を編集"
+            >
+              <Pencil className="w-5 h-5" />
+            </Link>
+            <button
+              onClick={() => setConfirmDel(true)}
+              className="w-10 h-10 flex items-center justify-center"
+              aria-label="旅行を削除"
+            >
+              <Trash2 className="w-5 h-5" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* 基本情報 */}
-      <div className="px-5 mt-4">
-        <div className="rounded-2xl border border-border bg-surface p-4 text-sm">
-          <Row label="日程">
-            {jpDate(trip.start_date)} 〜 {jpDate(trip.end_date)}（
-            {n === 0 ? '日帰り' : `${n}泊${n + 1}日`}）
-          </Row>
-          {trip.destination && <Row label="行き先">{trip.destination}</Row>}
-          {trip.budget != null && <Row label="予算">{yen(trip.budget)}</Row>}
-          {overseas && (
-            <Row label="為替レート">
-              1 {trip.local_currency} = {trip.exchange_rate} 円
-            </Row>
-          )}
-          {trip.memo && <Row label="メモ">{trip.memo}</Row>}
-        </div>
+      <div className="px-4 mt-2">
+        <h1 className="text-2xl font-semibold">{trip.title}</h1>
+        <p className="mt-2 text-sm">
+          {jpDate(trip.start_date)} 〜 {jpDate(trip.end_date)}{' '}
+          <span className="inline-block">
+            {n === 0 ? '日帰り' : `${n}泊${n + 1}日`}
+          </span>
+        </p>
+        {(overseas || trip.destination) && (
+          <p className="text-sm text-muted">
+            {[
+              overseas &&
+                `${countryFlag(trip.default_country)} ${countryName(trip.default_country)}`,
+              trip.destination,
+            ]
+              .filter(Boolean)
+              .join('・')}
+          </p>
+        )}
+        {(trip.budget != null || overseas) && (
+          <p className="text-sm text-muted tabular-nums">
+            {[
+              trip.budget != null && `予算 ${yen(trip.budget)}`,
+              overseas && `1 ${trip.local_currency} = ${trip.exchange_rate} 円`,
+            ]
+              .filter(Boolean)
+              .join('・')}
+          </p>
+        )}
+        {trip.memo && (
+          <p className="mt-2 text-sm text-muted whitespace-pre-wrap">
+            {trip.memo}
+          </p>
+        )}
       </div>
 
       {/* タブ */}
-      <div className="px-5 mt-5">
-        <div className="flex rounded-xl bg-surface2 p-1">
-          {TABS.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              onClick={() => setParams({ tab: key })}
-              className={`flex-1 rounded-lg py-2 text-xs font-medium flex flex-col items-center gap-1 transition ${
-                tab === key ? 'bg-surface text-accent shadow-sm' : 'text-muted'
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              {label}
-            </button>
-          ))}
-        </div>
+      <div className="mt-6 px-4 border-b border-border flex">
+        {TABS.map(({ key, label }) => (
+          <button
+            key={key}
+            onClick={() => setParams({ tab: key })}
+            className={`flex-1 -mb-px py-3 text-sm border-b-2 transition ${
+              tab === key
+                ? 'border-accent text-accent font-medium'
+                : 'border-transparent text-muted'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       {/* タブ中身 */}
-      <div className="px-5 mt-5">
+      <div className="px-4 mt-6">
         {tab === 'plan' ? (
           <ItineraryTab
             trip={trip}
@@ -217,15 +218,6 @@ export default function TripDetailPage() {
   )
 }
 
-function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex gap-3 py-1.5">
-      <span className="w-20 shrink-0 text-muted">{label}</span>
-      <span className="flex-1">{children}</span>
-    </div>
-  )
-}
-
 function ConfirmDialog({
   title,
   message,
@@ -244,12 +236,12 @@ function ConfirmDialog({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-surface p-5"
+        className="w-full max-w-sm rounded-2xl bg-surface p-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="font-bold">{title}</h3>
+        <h3 className="font-semibold">{title}</h3>
         <p className="mt-2 text-sm text-muted leading-relaxed">{message}</p>
-        <div className="mt-5 flex gap-2">
+        <div className="mt-6 flex gap-2">
           <button
             onClick={onCancel}
             className="flex-1 rounded-xl border border-border py-3 text-sm font-medium"
