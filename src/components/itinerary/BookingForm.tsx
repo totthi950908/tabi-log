@@ -17,7 +17,8 @@ import {
 } from '@/lib/plan'
 import { isoToLocalInput, localInputToIso } from '@/utils/format'
 import { errMsg } from '@/utils/error'
-import type { Booking, BookingType } from '@/types'
+import AmountField from '@/components/expenses/AmountField'
+import type { Booking, BookingType, Trip, TripMember } from '@/types'
 
 export const BOOKING_TYPES: { key: BookingType; label: string; icon: LucideIcon }[] =
   [
@@ -28,14 +29,16 @@ export const BOOKING_TYPES: { key: BookingType; label: string; icon: LucideIcon 
   ]
 
 export default function BookingForm({
-  tripId,
+  trip,
   userId,
+  members,
   editing,
   onClose,
   onSaved,
 }: {
-  tripId: string
+  trip: Trip
   userId: string
+  members: TripMember[]
   editing: Booking | null
   onClose: () => void
   onSaved: () => void
@@ -51,12 +54,22 @@ export default function BookingForm({
   const [confirmation, setConfirmation] = useState(editing?.confirmation_no ?? '')
   const [url, setUrl] = useState(editing?.url ?? '')
   const [memo, setMemo] = useState(editing?.memo ?? '')
+  const [price, setPrice] = useState(
+    editing?.price != null ? String(editing.price) : '',
+  )
+  const [currency, setCurrency] = useState(editing?.price_currency ?? 'JPY')
+  const [payer, setPayer] = useState(editing?.payer_id ?? userId)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
     setError(null)
+    const priceNum = Number(price) || 0
+    if (price && priceNum <= 0) {
+      setError('金額は0より大きい値を入力してください。')
+      return
+    }
     const input: BookingInput = {
       type,
       title: title.trim(),
@@ -69,11 +82,14 @@ export default function BookingForm({
       confirmation_no: confirmation.trim() || null,
       url: url.trim() || null,
       memo: memo.trim() || null,
+      price: priceNum || null,
+      price_currency: currency,
+      payer_id: priceNum ? payer : null,
     }
     setBusy(true)
     try {
       if (editing) await updateBooking(editing.id, input)
-      else await createBooking(tripId, userId, input)
+      else await createBooking(trip.id, userId, input)
       onSaved()
     } catch (err) {
       setError(errMsg(err))
@@ -167,7 +183,7 @@ export default function BookingForm({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-4">
           <L label={startLabel}>
             <input
               type="datetime-local"
@@ -194,6 +210,37 @@ export default function BookingForm({
               className={modalInputCls}
             />
           </L>
+        )}
+
+        {/* 金額（支出へは DB のトリガーが反映する） */}
+        <AmountField
+          trip={trip}
+          label="金額（任意）"
+          amount={price}
+          currency={currency}
+          onAmount={setPrice}
+          onCurrency={setCurrency}
+        />
+        {Number(price) > 0 && (
+          <div>
+            <L label="支払った人">
+              <select
+                value={payer}
+                onChange={(e) => setPayer(e.target.value)}
+                className={modalInputCls}
+              >
+                {members.map((m) => (
+                  <option key={m.user_id} value={m.user_id}>
+                    {m.emoji} {m.display_name}
+                    {m.user_id === userId ? '（自分）' : ''}
+                  </option>
+                ))}
+              </select>
+            </L>
+            <p className="mt-2 text-xs text-subtle">
+              この金額は支出にも自動で入ります。支出タブで別に追加する必要はありません。
+            </p>
+          </div>
         )}
 
         <L label="予約番号">

@@ -252,7 +252,9 @@ for each row execute function travel.handle_new_user();
 -- =============================================================
 --  security_invoker = true が必須。付けないと呼び出し元の RLS が効かず、
 --  他人の支出まで見えてしまう。
-create or replace view travel.expenses_jpy
+-- 列が増えたあとに流し直しても失敗しないよう、作り直す形にしている
+drop view if exists travel.expenses_jpy;
+create view travel.expenses_jpy
 with (security_invoker = true) as
 select
   e.*,

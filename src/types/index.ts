@@ -52,6 +52,7 @@ export type Expense = {
   currency: string
   memo: string | null
   log_id: string | null
+  booking_id: string | null // 予約から自動で作られた支出のみ
   created_at: string
 }
 
@@ -92,6 +93,9 @@ export type Booking = {
   location: string | null
   url: string | null
   memo: string | null
+  price: number | null
+  price_currency: string
+  payer_id: string | null
   created_by: string
   created_at: string
 }

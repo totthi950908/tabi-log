@@ -50,7 +50,7 @@ React 18 + TypeScript + Vite + Tailwind + Supabase の SPA（PWA）。状態管�
 
 **別アプリ（推し活アプリ）と同じ Supabase プロジェクトを共有し、`travel` スキーマで分離している。** クライアントは `db: { schema: 'travel' }` を既定にしているので、`supabase.from('trips')` は `travel.trips` を指す。ダッシュボードの Settings > API > Exposed schemas に `travel` の登録が必要。
 
-SQL は手動適用（マイグレーションツール無し）。**新規セットアップ時の実行順は `schema.sql` → `schema_plan.sql` → `schema_logs.sql` → `schema_account.sql` → `schema_owner.sql`。** スキーマを変更するときは、対象ファイルを冪等（`if not exists` / `drop policy if exists`）に保ったまま追記する。
+SQL は手動適用（マイグレーションツール無し）。**新規セットアップ時の実行順は `schema.sql` → `schema_plan.sql` → `schema_logs.sql` → `schema_account.sql` → `schema_owner.sql` → `schema_booking_cost.sql`。** スキーマを変更するときは、対象ファイルを冪等（`if not exists` / `drop policy if exists`）に保ったまま追記する。
 
 ### 権限モデル（RLS が正）
 
@@ -65,6 +65,8 @@ SQL は手動適用（マイグレーションツール無し）。**新規セ�
 - **UUID をクライアントで発番する**（`createTrip`、`createLog`）。INSERT の RETURNING で読み戻そうとすると、`trip_members` 行がまだ無い一瞬に RLS で自分のデータが読めない問題が起きるため。この回避は意図的なので戻さないこと
 - **金額は必ず `Number()` で変換する**。PostgREST は `numeric` を文字列で返す
 - **円換算はビュー `expenses_jpy` が行う**（`travel.trips.exchange_rate` を使用、`security_invoker = true` 必須）。支出の読み取りはテーブルでなくこのビューから
+- **予約の金額は支出に自動反映される**（`bookings.price` → トリガー `sync_booking_expense` → `expenses.booking_id` 付きの行）。正は予約側で、写しの支出は `authenticated` から直接変更・削除できない。画面でも支出タブから元の予約を開く
+- **`expenses` に列を足したら `expenses_jpy` ビューを作り直す**（`e.*` は作成時の列で固定される）
 - **招待リンク**：`create_invite` / `accept_invite` RPC 経由のみ。平文トークンは発行時に1度だけ返り、DB にはハッシュのみ。トークンは URL の**ハッシュ部**（`/join#<token>`）に載せてサーバーログに残さない。未ログインで開かれた場合は `localStorage` の `pending_invite` に退避し、ログイン後に `/join` へ戻す（`App.tsx`）
 - **`accept_invite` は失敗時に例外ではなく NULL を返す**（SHARE 5.3 のレート制限＝1分5回のため）。`raise exception` にするとトランザクションが巻き戻り、直前に書いた `invite_attempts` の失敗記録まで消えて制限が効かなくなる。文言への変換は `src/lib/members.ts` 側の責務。`travel.invite_attempts` は RLS 有効・ポリシー無し・`authenticated` から権限剥奪で、RPC 以外からは触れない
 - **写真**：非公開バケット `trip-photos`、パス規約は `logs/<trip_id>/<log_id>.webp`（Storage の RLS がこのパスから trip_id を取り出して判定するので**規約を崩さない**）。アップロード前に WebP へ圧縮し、表示は1時間の署名付き URL

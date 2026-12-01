@@ -2,9 +2,17 @@ import { useEffect, useState } from 'react'
 import { Plus, Loader2, Ellipsis, MapPin } from 'lucide-react'
 import { format, parseISO } from 'date-fns'
 import { ja } from 'date-fns/locale'
-import type { Trip, ExpenseJpy, TripMember, VisitLog } from '@/types'
+import type {
+  Trip,
+  ExpenseJpy,
+  TripMember,
+  VisitLog,
+  Booking,
+} from '@/types'
 import { listExpenses, listMembers } from '@/lib/expenses'
 import { listLogs } from '@/lib/logs'
+import { listBookings } from '@/lib/plan'
+import BookingForm from '@/components/itinerary/BookingForm'
 import { errMsg } from '@/utils/error'
 import { yen, num, budgetDiffText } from '@/utils/format'
 import { currencySymbol } from '@/data/currencies'
@@ -25,20 +33,24 @@ export default function ExpensesTab({
   const [expenses, setExpenses] = useState<ExpenseJpy[]>([])
   const [members, setMembers] = useState<TripMember[]>([])
   const [logs, setLogs] = useState<VisitLog[]>([])
+  const [bookings, setBookings] = useState<Booking[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [form, setForm] = useState<{ editing: ExpenseJpy | null } | null>(null)
+  const [bookingForm, setBookingForm] = useState<Booking | null>(null)
 
   async function reload() {
     try {
-      const [e, m, l] = await Promise.all([
+      const [e, m, l, b] = await Promise.all([
         listExpenses(trip.id),
         listMembers(trip.id),
         listLogs(trip.id),
+        listBookings(trip.id),
       ])
       setExpenses(e)
       setMembers(m)
       setLogs(l)
+      setBookings(b)
     } catch (err) {
       setError(errMsg(err))
     } finally {
@@ -94,16 +106,23 @@ export default function ExpensesTab({
             const CatIcon = cat?.icon ?? Ellipsis
             const foreign = e.currency !== 'JPY'
             const log = e.log_id ? logs.find((l) => l.id === e.log_id) : null
+            // 予約から作られた支出は、元の予約を開いて直す
+            const booking = e.booking_id
+              ? bookings.find((b) => b.id === e.booking_id)
+              : null
+            const onEdit = !canEdit
+              ? undefined
+              : e.booking_id
+                ? booking && (() => setBookingForm(booking))
+                : e.author_id === userId || isOwner
+                  ? () => setForm({ editing: e })
+                  : undefined
             return (
               <div
                 key={e.id}
-                onClick={
-                  canEdit && (e.author_id === userId || isOwner)
-                    ? () => setForm({ editing: e })
-                    : undefined
-                }
+                onClick={onEdit ?? undefined}
                 className={`py-3 flex items-center gap-3 ${
-                  canEdit && (e.author_id === userId || isOwner)
+                  onEdit
                     ? 'cursor-pointer active:bg-surface2 transition'
                     : ''
                 }`}
@@ -116,6 +135,9 @@ export default function ExpensesTab({
                     <span className="ml-1">{emojiOf(e.payer_id)}</span>
                     {e.memo && <span className="ml-1">・{e.memo}</span>}
                   </p>
+                  {e.booking_id && (
+                    <p className="text-xs text-subtle">しおりの予約から</p>
+                  )}
                   {log && (
                     <p className="text-xs text-muted mt-0.5 flex items-center gap-0.5 min-w-0">
                       <MapPin className="w-3 h-3 shrink-0" />
@@ -145,6 +167,20 @@ export default function ExpensesTab({
         >
           <Plus className="w-4 h-4" /> 支出を追加
         </button>
+      )}
+
+      {bookingForm && (
+        <BookingForm
+          trip={trip}
+          userId={userId}
+          members={members}
+          editing={bookingForm}
+          onClose={() => setBookingForm(null)}
+          onSaved={() => {
+            setBookingForm(null)
+            reload()
+          }}
+        />
       )}
 
       {form && (

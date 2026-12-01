@@ -1,12 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Loader2, ExternalLink } from 'lucide-react'
-import type { Trip, Booking, PlanItem } from '@/types'
+import type { Trip, Booking, PlanItem, TripMember } from '@/types'
 import { listBookings, listPlanItems } from '@/lib/plan'
+import { listMembers } from '@/lib/expenses'
 import { errMsg } from '@/utils/error'
-import { eachDay, fmtDateTime, fmtDate, jpDate, tripStatus } from '@/utils/format'
+import {
+  eachDay,
+  fmtDateTime,
+  fmtDate,
+  jpDate,
+  tripStatus,
+  yen,
+  num,
+} from '@/utils/format'
+import { currencySymbol } from '@/data/currencies'
 import { safeUrl } from '@/utils/url'
 import BookingForm, { BOOKING_TYPES } from './BookingForm'
 import PlanItemForm, { PLAN_CATEGORIES } from './PlanItemForm'
+import RateNotice from '@/components/expenses/RateNotice'
 import BookingLinks from '@/components/booking/BookingLinks'
 
 export default function ItineraryTab({
@@ -20,6 +31,7 @@ export default function ItineraryTab({
 }) {
   const [bookings, setBookings] = useState<Booking[]>([])
   const [items, setItems] = useState<PlanItem[]>([])
+  const [members, setMembers] = useState<TripMember[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -39,12 +51,14 @@ export default function ItineraryTab({
 
   async function reload() {
     try {
-      const [b, p] = await Promise.all([
+      const [b, p, m] = await Promise.all([
         listBookings(trip.id),
         listPlanItems(trip.id),
+        listMembers(trip.id),
       ])
       setBookings(b)
       setItems(p)
+      setMembers(m)
     } catch (e) {
       setError(errMsg(e))
     } finally {
@@ -102,12 +116,17 @@ export default function ItineraryTab({
               <BookingCard
                 key={b.id}
                 booking={b}
+                rate={trip.exchange_rate}
                 onClick={
                   canEdit ? () => setBookingForm({ editing: b }) : undefined
                 }
               />
             ))}
           </div>
+        )}
+
+        {bookings.some((b) => b.price != null && b.price_currency !== 'JPY') && (
+          <RateNotice trip={trip} className="mt-2" />
         )}
 
         {/* まだ手配していない種類だけ「探す」を出す（自然な予約誘導） */}
@@ -177,8 +196,9 @@ export default function ItineraryTab({
       {/* モーダル */}
       {bookingForm && (
         <BookingForm
-          tripId={trip.id}
+          trip={trip}
           userId={userId}
+          members={members}
           editing={bookingForm.editing}
           onClose={() => setBookingForm(null)}
           onSaved={() => {
@@ -206,9 +226,11 @@ export default function ItineraryTab({
 
 function BookingCard({
   booking,
+  rate,
   onClick,
 }: {
   booking: Booking
+  rate: number | null
   onClick?: () => void
 }) {
   const meta = BOOKING_TYPES.find((t) => t.key === booking.type)
@@ -238,6 +260,15 @@ function BookingCard({
           <p className="font-medium line-clamp-1">{booking.title}</p>
           {route && <p className="text-sm text-muted">{route}</p>}
           {when && <p className="text-xs text-muted mt-0.5">{when}</p>}
+          {booking.price != null && (
+            <p className="text-sm tabular-nums">
+              {booking.price_currency === 'JPY'
+                ? yen(booking.price)
+                : `${currencySymbol(booking.price_currency)}${num(booking.price)}（約 ${yen(
+                    Math.round(booking.price * Number(rate ?? 1)),
+                  )}）`}
+            </p>
+          )}
           {booking.provider && (
             <p className="text-xs text-subtle mt-0.5">{booking.provider}</p>
           )}

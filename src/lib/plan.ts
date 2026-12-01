@@ -10,7 +10,10 @@ export async function listBookings(tripId: string): Promise<Booking[]> {
     .eq('trip_id', tripId)
     .order('start_at', { ascending: true, nullsFirst: false })
   if (error) throw error
-  return (data ?? []) as Booking[]
+  return ((data ?? []) as Booking[]).map((b) => ({
+    ...b,
+    price: b.price == null ? null : Number(b.price),
+  }))
 }
 
 export type BookingInput = Omit<

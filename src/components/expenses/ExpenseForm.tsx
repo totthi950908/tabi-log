@@ -17,8 +17,9 @@ import {
   deleteExpense,
   type ExpenseInput,
 } from '@/lib/expenses'
+import AmountField from './AmountField'
 import { errMsg } from '@/utils/error'
-import { yen, fmtDateTime } from '@/utils/format'
+import { fmtDateTime } from '@/utils/format'
 import type {
   Trip,
   ExpenseJpy,
@@ -74,10 +75,6 @@ export default function ExpenseForm({
   const [error, setError] = useState<string | null>(null)
 
   const amtNum = Number(amount) || 0
-  const jpyPreview =
-    currency === 'JPY'
-      ? Math.round(amtNum)
-      : Math.round(amtNum * (trip.exchange_rate ?? 1))
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -121,42 +118,15 @@ export default function ExpenseForm({
   return (
     <Modal title={editing ? '支出を編集' : '支出を追加'} onClose={onClose}>
       <form onSubmit={submit} className="space-y-4">
-        {/* 金額＋通貨 */}
-        <div>
-          <span className="block text-sm font-medium text-muted mb-1">
-            金額<span className="text-danger ml-0.5">*</span>
-          </span>
-          <div className="flex gap-2">
-            {hasForeign && (
-              <select
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value)}
-                className="rounded-xl border border-border bg-bg px-3 py-3 text-sm outline-none focus:border-accent"
-              >
-                <option value={trip.local_currency!}>
-                  {trip.local_currency}
-                </option>
-                <option value="JPY">JPY</option>
-              </select>
-            )}
-            <input
-              type="number"
-              inputMode="decimal"
-              required
-              min={0}
-              step="0.01"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              placeholder="0"
-              className={`${modalInputCls} flex-1 text-right text-lg`}
-            />
-          </div>
-          {hasForeign && currency !== 'JPY' && amtNum > 0 && (
-            <p className="mt-2 text-xs text-muted text-right">
-              ≈ {yen(jpyPreview)}
-            </p>
-          )}
-        </div>
+        <AmountField
+          trip={trip}
+          label="金額"
+          required
+          amount={amount}
+          currency={currency}
+          onAmount={setAmount}
+          onCurrency={setCurrency}
+        />
 
         {/* カテゴリ */}
         <div>
@@ -245,13 +215,6 @@ export default function ExpenseForm({
             className={modalInputCls}
           />
         </label>
-
-        {hasForeign && (
-          <p className="text-xs text-subtle leading-relaxed">
-            円換算額は設定レート（1 {trip.local_currency} ={' '}
-            {trip.exchange_rate} 円）に基づく概算です。カード決済では実際の請求額と異なる場合があります。
-          </p>
-        )}
 
         {error && <p className="text-sm text-danger">{error}</p>}
 
